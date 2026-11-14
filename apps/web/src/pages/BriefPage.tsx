@@ -13,6 +13,7 @@ import { NeoDistanceScale } from '@/components/brief/NeoDistanceScale';
 import { NeoSizeComparison } from '@/components/brief/NeoSizeComparison';
 import { MeteorShowerCard } from '@/components/brief/MeteorShowerCard';
 import { SkyQualityStatus } from '@/components/brief/SkyQualityStatus';
+import { WeatherSection } from '@/components/brief/weather/WeatherSection';
 import { spaceWeatherUiState, formatLastSeen } from '@/lib/space-weather-status';
 import { FreshnessIndicator } from '@/components/common/FreshnessIndicator';
 import { ConfidenceTicks } from '@/components/common/ConfidenceTicks';
@@ -416,6 +417,8 @@ export function BriefPage(): React.ReactElement {
               </div>
             </div>
           </article>
+
+          <WeatherSection location={storeLocation} />
 
           {/* ── Entry 2: ISS Pass ────────────────────────────────────────────── */}
           <article className="py-6 sm:py-8 flex flex-col gap-6">

@@ -683,7 +683,7 @@ export function SettingsPage(): React.ReactElement {
                   DEFAULT LANDING PAGE
                 </span>
                 <span className="type-body text-base font-medium text-sky-100 block">
-                  {defaultLandingPage === 'home' ? 'Daily Brief' : 'Explore'}
+                  {defaultLandingPage === 'home' ? 'Home' : 'Explore'}
                 </span>
                 <span className="type-body text-xs text-sky-300 block mt-0.5">
                   Which page loads first when you visit the site. You can still navigate to either

@@ -17,7 +17,7 @@ export function PersistentNav(): React.ReactElement {
         {/* Wordmark Logo */}
         <NavLink
           to="/"
-          aria-label="ASTRANET — go to Daily Brief"
+          aria-label="ASTRANET — go to Home"
           className="flex items-center transition-opacity hover:opacity-80 flex-shrink-0"
           style={{ transitionDuration: 'var(--dur-micro)' }}
         >
@@ -26,7 +26,7 @@ export function PersistentNav(): React.ReactElement {
 
         {/* Primary nav links */}
         <nav role="navigation" aria-label="Primary navigation">
-          <ul className="flex items-center gap-1.5 sm:gap-6 md:gap-8 list-none m-0 p-0">
+          <ul className="flex items-center gap-1.5 max-[22rem]:gap-0 sm:gap-6 md:gap-8 list-none m-0 p-0">
             <li>
               <NavItem to="/" label="Home" end />
             </li>
@@ -35,9 +35,6 @@ export function PersistentNav(): React.ReactElement {
             </li>
             <li>
               <NavItem to="/settings" label="Settings" />
-            </li>
-            <li>
-              <NavItem to="/about" label="About" />
             </li>
           </ul>
         </nav>

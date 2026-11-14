@@ -593,7 +593,7 @@ function PlanetHero() {
   );
 }
 
-function EtchedHero() {
+function EtchedHero({ children }: React.PropsWithChildren) {
   return (
     <EtchedAccretion
       preset="crimson"
@@ -616,6 +616,7 @@ function EtchedHero() {
             The universe, as it unfolds above you.
           </p>
         </div>
+        {children}
       </div>
     </EtchedAccretion>
   );
@@ -623,6 +624,6 @@ function EtchedHero() {
 
 const USE_ETCHED_ACCRETION_HERO = true;
 
-export default function Hero() {
-  return USE_ETCHED_ACCRETION_HERO ? <EtchedHero /> : <PlanetHero />;
+export default function Hero({ children }: React.PropsWithChildren) {
+  return USE_ETCHED_ACCRETION_HERO ? <EtchedHero>{children}</EtchedHero> : <PlanetHero />;
 }

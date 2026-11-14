@@ -7,9 +7,9 @@ import { shouldRedirectToExplore } from '@/lib/landing-page';
 // Pages
 import { BriefPage } from '@/pages/BriefPage';
 import { ExplorePage } from '@/pages/ExplorePage';
+import { LandingPage } from '@/pages/LandingPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { StatusPage } from '@/pages/StatusPage';
-import { AboutPage } from '@/pages/AboutPage';
 
 /**
  * ASTRANET App Shell
@@ -21,17 +21,16 @@ import { AboutPage } from '@/pages/AboutPage';
  * Settings are local to this browser.
  *
  * Route table:
- *   /            public  Daily Brief
+ *   /            public  Cinematic landing page
+ *   /brief       public  Daily Brief
  *   /explore     public  Explorable Universe (3D, full-bleed)
  *   /settings    public  Location, local data controls
  *   /status      public  System status
- *   /about       public  About & Causal Engine explanation
  *
  * `defaultLandingPage` (Settings) redirects "/" to "/explore" exactly once,
  * on this component's mount — i.e. the first load of a session, not every
  * visit to "/". The effect's empty dependency array is deliberate: it must
- * NOT re-run on later navigation, or clicking Home (which routes to "/")
- * would bounce back to Explore forever, making the Brief page unreachable.
+ * NOT re-run on later navigation, so clicking Home always reaches the landing page.
  * See lib/landing-page.ts's `shouldRedirectToExplore` for the decision logic.
  */
 export function App(): React.ReactElement {
@@ -48,7 +47,9 @@ export function App(): React.ReactElement {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#000000] text-white">
+    <div
+      className={`${location.pathname === '/' ? 'min-h-dvh' : 'min-h-screen'} flex flex-col bg-[#000000] text-white`}
+    >
       {/* Skip link for keyboard navigation — §6 Quality Floor */}
       <a
         href="#main-content"
@@ -62,11 +63,11 @@ export function App(): React.ReactElement {
 
       <div className="flex-grow flex flex-col">
         <Routes>
-          <Route path="/" element={<BriefPage />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/brief" element={<BriefPage />} />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/status" element={<StatusPage />} />
-          <Route path="/about" element={<AboutPage />} />
 
           {/* 404 fallback */}
           <Route

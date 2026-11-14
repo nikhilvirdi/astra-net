@@ -16,7 +16,7 @@ describe('shouldRedirectToExplore', () => {
   });
 
   it('never redirects any other route, regardless of the preference', () => {
-    for (const path of ['/settings', '/status', '/about']) {
+    for (const path of ['/brief', '/settings', '/status', '/unknown']) {
       expect(shouldRedirectToExplore(path, 'explore')).toBe(false);
       expect(shouldRedirectToExplore(path, 'home')).toBe(false);
     }

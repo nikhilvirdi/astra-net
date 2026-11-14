@@ -47,7 +47,7 @@ export interface WeatherForecast {
 }
 
 export interface WeatherResponse {
-  source: 'Open-Meteo';
+  source: 'Visual Crossing' | 'Open-Meteo';
   status: 'fresh' | 'stale' | 'unavailable';
   forecast: WeatherForecast | null;
 }

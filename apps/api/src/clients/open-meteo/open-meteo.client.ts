@@ -13,6 +13,9 @@ import {
 } from './open-meteo.schemas.js';
 import { fetchWithRetry } from '../../lib/fetch-with-retry.js';
 import { parseWeatherForecast, weatherSearchParams } from './open-meteo.weather.js';
+import type { PrismaClient } from '@prisma/client';
+import type { WeatherForecast } from '@astranet/shared';
+import { reserveOpenMeteoQuota } from './open-meteo.quota.js';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
@@ -183,14 +186,43 @@ export async function fetchOpenMeteoBatch(
 export async function fetchWeatherForecast(
   { latitude, longitude }: FetchOpenMeteoParams,
   now: Date,
-) {
+  deps: { prisma?: PrismaClient; dailyLimit?: number; fetchFn?: typeof fetch } = {},
+): Promise<WeatherForecast | null> {
+  if (deps.prisma) {
+    const quota = await reserveOpenMeteoQuota(deps.prisma, 1, now, deps.dailyLimit);
+    if (!quota.allowed) {
+      console.warn(
+        `[open-meteo] Daily quota limit exhausted (${quota.used}/${quota.limit}). Request blocked.`,
+      );
+      return null;
+    }
+  }
+
   const url = new URL(FORECAST_URL);
   url.search = weatherSearchParams(latitude, longitude).toString();
+
+  const fetchFn = deps.fetchFn ?? globalThis.fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+
   try {
-    const raw = await fetchWithRetry(url.toString(), undefined, 5_000, 2);
+    const res = await fetchFn(url.toString(), {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) {
+      console.warn(`[open-meteo] upstream returned status ${res.status}`);
+      return null;
+    }
+
+    const raw = await res.json();
     return parseWeatherForecast(raw, now);
-  } catch {
-    console.warn('[open-meteo] weather forecast request failed');
+  } catch (err) {
+    clearTimeout(timer);
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn(`[open-meteo] weather forecast request failed: ${msg}`);
     return null;
   }
 }

@@ -24,17 +24,11 @@ import { fetchSpaceTrackTle } from './clients/space-track/index.js';
  * production (the always-on VPS, ARCHITECTURE.md §3.D) injects env vars
  * directly, so a missing file here is not an error.
  */
-try {
-  process.loadEnvFile();
-} catch {
+for (const envPath of ['.env', '../.env', '../../.env']) {
   try {
-    process.loadEnvFile('../../.env');
+    process.loadEnvFile(envPath);
   } catch {
-    try {
-      process.loadEnvFile('../.env');
-    } catch {
-      // No .env file found relative to cwd — fine when env vars are injected directly.
-    }
+    // fine if not present
   }
 }
 

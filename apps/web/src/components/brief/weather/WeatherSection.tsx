@@ -220,8 +220,17 @@ function ObserverWeather({ lat, lon }: UserLocation) {
         </div>
       </div>
       <p className="weather-status text-xs text-sky-400 mt-2">
-        Weather data by <a href="https://open-meteo.com/">Open-Meteo</a> ·{' '}
-        {stale ? 'Stale forecast, last retrieved' : 'Retrieved'}{' '}
+        Weather data by{' '}
+        {weather?.source === 'Visual Crossing' ? (
+          <a href="https://www.visualcrossing.com/" target="_blank" rel="noopener noreferrer">
+            Visual Crossing
+          </a>
+        ) : (
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+            Open-Meteo
+          </a>
+        )}{' '}
+        · {stale ? 'Stale forecast, last retrieved' : 'Retrieved'}{' '}
         <time dateTime={forecast.fetchedAt}>
           {weatherLocalDate(retrievedAt / 1000, timeZone) === today
             ? ''

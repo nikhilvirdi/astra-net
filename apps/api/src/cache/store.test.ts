@@ -153,6 +153,7 @@ describe('cache/store against real Postgres', () => {
   it('sweepExpiredCache returns 0 when nothing is expired', async () => {
     const key = `${KEY_PREFIX}sweep-none-expired`;
     const now = new Date();
+    await sweepExpiredCache(prisma, now);
     await setCached(prisma, key, { n: 1 }, new Date(now.getTime() + 60_000));
 
     const deletedCount = await sweepExpiredCache(prisma, now);

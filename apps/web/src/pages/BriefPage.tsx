@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useMemo, Suspense, lazy } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, type Variants } from 'framer-motion';
+import React, { useEffect, useState, useMemo } from 'react';
+import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { twilightStateForSunAltitude } from '@astranet/shared';
 import { fetchBrief, DEFAULT_OBSERVER_LOCATION, type DailyBrief } from '@/lib/api';
 import { useAppStore } from '@/store';
@@ -24,8 +23,8 @@ import { PAGE_LOAD } from '@/lib/motion';
 import { CelestialHorizon } from '@/components/horizon';
 import { extractHorizonObjects } from '@/lib/celestial-horizon-data';
 import { useSpaceWeather } from '@/hooks/useSpaceWeather';
-
-const Hero = lazy(() => import('@/components/brief/Hero'));
+import { SkyNavigationLink } from '@/components/common/SkyNavigationLink';
+import './BriefPage.css';
 
 interface WordToken {
   text: string;
@@ -85,23 +84,24 @@ const headlineWordVariants: Variants = {
 };
 
 function AnimatedHeadline({ children }: { children: React.ReactNode }): React.ReactElement {
+  const reduceMotion = useReducedMotion();
   const tokens = useMemo(() => extractWordTokens(children), [children]);
 
   return (
     <motion.h1
-      className="type-display-l text-sky-100 max-w-[900px] leading-tight text-3xl sm:text-4xl md:text-[3.75rem]"
+      className="brief-headline type-display-l text-sky-100"
       variants={headlineContainerVariants}
-      initial="hidden"
-      whileInView="visible"
+      initial={reduceMotion ? false : 'hidden'}
+      whileInView={reduceMotion ? undefined : 'visible'}
       viewport={{ once: true }}
     >
       {tokens.map((token, index) => (
         <motion.span
-          key={`${token.text}-${index}`}
+          key={`${token.text}{' '}-${index}`}
           variants={headlineWordVariants}
           className={`inline-block mr-[0.28em] ${token.className ?? ''}`}
         >
-          {token.text}
+          {token.text}{' '}
         </motion.span>
       ))}
     </motion.h1>
@@ -230,7 +230,7 @@ export function BriefPage(): React.ReactElement {
     <>
       {headline.lead}
       {headline.emphasis !== null && (
-        <span className="type-mono font-normal">{headline.emphasis}</span>
+        <span className="font-mono font-normal">{headline.emphasis}</span>
       )}
       {headline.tail}
     </>
@@ -239,17 +239,12 @@ export function BriefPage(): React.ReactElement {
   if (error) {
     return (
       <>
-        <Suspense fallback={<div className="w-full min-h-[100vh] bg-[#000000]" />}>
-          <Hero />
-        </Suspense>
         <main
           id="main-content"
-          className="w-full pt-12 sm:pt-16 px-4 sm:px-8 lg:px-12 xl:px-16 pb-24 flex flex-col gap-8 sm:gap-12"
+          className="brief-page w-full flex flex-1 flex-col gap-10 pt-20 pb-20 sm:gap-14 sm:pt-28 sm:pb-24"
         >
           <section aria-label="Error state">
-            <h1 className="type-display-l text-ember-400 max-w-[900px] leading-tight text-3xl sm:text-4xl md:text-5xl">
-              Telemetry Failure
-            </h1>
+            <h1 className="brief-headline type-display-l text-ember-400">Telemetry Failure</h1>
             <p className="type-body text-sky-300 mt-4 max-w-[600px]">{error}</p>
             <button
               onClick={() => window.location.reload()}
@@ -265,18 +260,15 @@ export function BriefPage(): React.ReactElement {
 
   return (
     <>
-      <Suspense fallback={<div className="w-full min-h-[100vh] bg-[#000000]" />}>
-        <Hero />
-      </Suspense>
       <main
         id="main-content"
-        className="w-full pt-12 sm:pt-16 px-4 sm:px-8 lg:px-12 xl:px-16 pb-24 flex flex-col gap-8 sm:gap-12"
+        className="brief-page w-full flex flex-1 flex-col gap-10 pt-20 pb-20 sm:gap-14 sm:pt-28 sm:pb-24"
       >
         {/* ── 2. The Headline (§10) ──────────────────────────────────────────── */}
         <section aria-label="Daily Brief Headline">
           {loading ? (
             <AnimatedHeadline key="loading">
-              Acquiring telemetry for <span className="type-mono font-normal">— —</span>
+              Acquiring telemetry for <span className="font-mono font-normal">— —</span>
             </AnimatedHeadline>
           ) : brief?.skyAnchor ? (
             <AnimatedHeadline key="headline">{composedHeadline}</AnimatedHeadline>
@@ -288,19 +280,17 @@ export function BriefPage(): React.ReactElement {
         </section>
 
         {/* ── 3. The Horizon Band Section (§9) ──────────────────────────────── */}
-        <section aria-label="The Horizon Band" className="w-full flex flex-col gap-3">
-          <div className="flex justify-between items-baseline px-1">
-            <h2 className="font-jost text-2xl sm:text-3xl text-white font-medium tracking-tight">
-              Horizon Band
-            </h2>
+        <section
+          aria-label="The Horizon Band"
+          className="w-full flex flex-col gap-4 bg-transparent"
+          style={{ background: 'transparent' }}
+        >
+          <div className="brief-section-header">
+            <h2 className="brief-section-title">Horizon Band</h2>
             {brief?.skyAnchor?.status === 'unavailable' ? (
-              <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-ember-400 whitespace-nowrap">
-                HALTED
-              </span>
+              <span className="brief-status text-ember-400">HALTED</span>
             ) : (
-              <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-aurora whitespace-nowrap">
-                LIVE
-              </span>
+              <span className="brief-status text-aurora">LIVE</span>
             )}
           </div>
 
@@ -313,21 +303,15 @@ export function BriefPage(): React.ReactElement {
         </section>
 
         {/* ── 4. Vertical Stack of Entries (§10) ────────────────────────────── */}
-        <div className="flex flex-col divide-y divide-sky-800/40">
+        <div className="brief-entries flex flex-col">
           {/* ── Entry 1: Sky Anchor (Never fails) ────────────────────────────── */}
           <article className="py-6 sm:py-8 flex flex-col gap-6">
-            <div className="flex justify-between items-baseline gap-2">
-              <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-                Sky Anchor
-              </h2>
+            <div className="brief-section-header">
+              <h2 className="brief-section-title">Sky Anchor</h2>
               {brief?.skyAnchor?.status === 'unavailable' ? (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-ember-400 whitespace-nowrap">
-                  HALTED
-                </span>
+                <span className="brief-status text-ember-400">HALTED</span>
               ) : (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-aurora whitespace-nowrap">
-                  LIVE
-                </span>
+                <span className="brief-status text-aurora">LIVE</span>
               )}
             </div>
 
@@ -422,27 +406,23 @@ export function BriefPage(): React.ReactElement {
 
           {/* ── Entry 2: ISS Pass ────────────────────────────────────────────── */}
           <article className="py-6 sm:py-8 flex flex-col gap-6">
-            <div className="flex justify-between items-baseline gap-2">
-              <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-                ISS Visible Pass
-              </h2>
+            <div className="brief-section-header">
+              <h2 className="brief-section-title">ISS Visible Pass</h2>
               {brief?.iss.status === 'unavailable' ? (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-ember-400 whitespace-nowrap">
+                <span className="brief-status text-ember-400">
                   {(() => {
                     const ls = formatLastSeen(brief.iss.data?.position?.fetchedAt ?? null);
                     return ls ? `HALTED · LAST SEEN ${ls}` : 'HALTED';
                   })()}
                 </span>
               ) : (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-aurora whitespace-nowrap">
-                  LIVE
-                </span>
+                <span className="brief-status text-aurora">LIVE</span>
               )}
             </div>
 
             {loading ? (
               <div className="p-4 bg-sky-950/30 border border-sky-800/40 rounded-sm">
-                <span className="font-jost text-sm text-sky-400 animate-pulse">
+                <span className="font-jost text-sm text-sky-400 motion-safe:animate-pulse">
                   Acquiring orbital pass telemetry for ISS...
                 </span>
               </div>
@@ -552,18 +532,12 @@ export function BriefPage(): React.ReactElement {
 
           {/* ── Entry 3: Space Weather ──────────────────────────────────────── */}
           <article className="py-6 sm:py-8 flex flex-col gap-6">
-            <div className="flex justify-between items-baseline gap-2">
-              <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-                Space Weather
-              </h2>
+            <div className="brief-section-header">
+              <h2 className="brief-section-title">Space Weather</h2>
               {spaceWeatherUi.notice !== null ? (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-ember-400 whitespace-nowrap">
-                  {spaceWeatherUi.notice}
-                </span>
+                <span className="brief-status text-ember-400">{spaceWeatherUi.notice}</span>
               ) : (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-aurora whitespace-nowrap">
-                  LIVE
-                </span>
+                <span className="brief-status text-aurora">LIVE</span>
               )}
             </div>
 
@@ -590,24 +564,18 @@ export function BriefPage(): React.ReactElement {
 
           {/* ── Entry 4: Near-Earth Object Flyby ────────────────────────────── */}
           <article className="py-6 sm:py-8 flex flex-col gap-6">
-            <div className="flex justify-between items-baseline gap-2">
-              <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-                Near-Earth Object Flyby
-              </h2>
+            <div className="brief-section-header">
+              <h2 className="brief-section-title">Near-Earth Object Flyby</h2>
               {brief?.neoImagery.status === 'unavailable' ? (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-ember-400 whitespace-nowrap">
-                  HALTED
-                </span>
+                <span className="brief-status text-ember-400">HALTED</span>
               ) : (
-                <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-aurora whitespace-nowrap">
-                  LIVE
-                </span>
+                <span className="brief-status text-aurora">LIVE</span>
               )}
             </div>
 
             {loading ? (
               <div className="p-4 bg-sky-950/30 border border-sky-800/40 rounded-sm">
-                <span className="font-jost text-sm text-sky-400 animate-pulse">
+                <span className="font-jost text-sm text-sky-400 motion-safe:animate-pulse">
                   Querying NASA JPL NeoWs close-approach radar...
                 </span>
               </div>
@@ -644,34 +612,24 @@ export function BriefPage(): React.ReactElement {
 
           {/* ── Entry 6: Learning Moment (Serif Pull Quote) ───────────────────── */}
           <article className="py-8 sm:py-12 flex flex-col gap-4">
-            <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-              Learning Moment
-            </h2>
-            <blockquote className="type-body-l text-sky-100 italic border-l-2 border-brass-400 pl-4 sm:pl-6 my-2 max-w-[800px] text-sm sm:text-base md:text-lg">
+            <h2 className="brief-section-title">Learning Moment</h2>
+            <blockquote className="type-body-l text-sky-100 italic border-l border-brass-500 pl-4 sm:pl-6 my-2 max-w-[800px] text-sm sm:text-base md:text-lg">
               "{loading ? 'Loading astronomical note...' : learningMoment.text}"
             </blockquote>
           </article>
         </div>
 
         {/* ── 5. Exit Points (§10) ──────────────────────────────────────────── */}
-        <footer className="pt-8 border-t-2 border-brass-500/40 flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-4 sm:gap-6">
+        <footer className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-4 sm:gap-6">
           <div className="flex flex-col gap-1">
-            <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-              Exit Points
-            </h2>
+            <h2 className="brief-section-title">Exit Points</h2>
             <span className="type-caption text-sky-400">
               Continue observing in the 3D interactive view
             </span>
           </div>
 
           <div className="flex items-center gap-8">
-            <Link
-              to="/explore"
-              className="type-title text-sky-100 hover:text-brass-300 transition-colors flex items-center gap-2 group"
-            >
-              Explore this sky
-              <span className="type-mono group-hover:translate-x-1 transition-transform">→</span>
-            </Link>
+            <SkyNavigationLink to="/explore">Explore this sky</SkyNavigationLink>
           </div>
         </footer>
       </main>

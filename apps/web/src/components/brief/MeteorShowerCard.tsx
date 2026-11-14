@@ -108,19 +108,15 @@ export function MeteorShowerCard({
 
   return (
     <article className="py-6 sm:py-8 flex flex-col gap-6">
-      <div className="flex justify-between items-baseline gap-2">
-        <h2 className="font-jost text-xl sm:text-2xl md:text-3xl text-white font-medium tracking-tight">
-          Meteor Shower
-        </h2>
-        <span className="font-jost text-xs sm:text-sm font-semibold tracking-wider text-aurora whitespace-nowrap">
-          LIVE
-        </span>
+      <div className="brief-section-header">
+        <h2 className="brief-section-title">Meteor Shower</h2>
+        <span className="brief-status text-aurora">LIVE</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* ── Element a: Activity Window Bar (reusing NeoDistanceScale.tsx styling) ── */}
         <div className="flex flex-col gap-2 w-full">
-          <div className="flex justify-between items-baseline gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex justify-between items-baseline gap-2 flex-wrap">
             <span className="font-jost text-xs uppercase tracking-wider text-sky-400 block font-medium">
               ACTIVITY WINDOW
             </span>
@@ -196,7 +192,7 @@ export function MeteorShowerCard({
 
         {/* ── Element b: Moonlight Interference Gauge (reusing SolarWindTelemetry.tsx styling) ── */}
         <div className="flex flex-col gap-2 w-full">
-          <div className="flex justify-between items-baseline gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex justify-between items-baseline gap-2 flex-wrap">
             <span className="font-jost text-xs uppercase tracking-wider text-sky-400 block font-medium">
               MOONLIGHT INTERFERENCE
             </span>

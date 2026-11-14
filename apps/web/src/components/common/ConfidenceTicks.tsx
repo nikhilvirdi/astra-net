@@ -73,7 +73,7 @@ export function ConfidenceTicks({
           return (
             <div
               key={key}
-              className="flex items-center justify-between gap-4 group cursor-help"
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 group cursor-help"
               title={DESCRIPTIONS[key]}
             >
               <span className="font-jost text-xs text-sky-200 uppercase font-medium tracking-wide flex-shrink-0">
@@ -90,7 +90,7 @@ export function ConfidenceTicks({
                   return (
                     <div
                       key={i}
-                      className={`w-3 sm:w-4 h-2.5 rounded-[1px] transition-colors ${
+                      className={`w-3 sm:w-4 h-2.5 rounded-[1px] motion-safe:transition-colors ${
                         isFilled ? 'bg-brass-300' : 'bg-sky-950 border border-sky-800/60'
                       }`}
                     />

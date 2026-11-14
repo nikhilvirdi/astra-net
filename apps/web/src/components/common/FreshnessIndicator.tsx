@@ -41,7 +41,7 @@ export function FreshnessIndicator({
     <div className="inline-flex flex-col items-start w-fit group">
       {/* Readout value — drops to 60% opacity when depleted */}
       <div
-        className={`transition-opacity duration-300 ${isDepleted ? 'opacity-60' : 'opacity-100'}`}
+        className={`motion-safe:transition-opacity duration-300 ${isDepleted ? 'opacity-60' : 'opacity-100'}`}
       >
         {children}
       </div>
@@ -49,7 +49,7 @@ export function FreshnessIndicator({
       {/* 1px depleting freshness rule */}
       <div className="w-full h-[1px] bg-sky-800/40 mt-1 relative overflow-hidden">
         <div
-          className={`h-full transition-all duration-1000 ease-linear ${isDepleted ? 'bg-ember-600' : 'bg-brass-300'}`}
+          className={`h-full motion-safe:transition-[width] duration-1000 ease-linear ${isDepleted ? 'bg-ember-600' : 'bg-brass-300'}`}
           style={{
             width: `${percentRemaining}%`,
           }}

@@ -1,0 +1,57 @@
+.brief-page {
+  --font-size-display-l: clamp(2rem, 1.35rem + 2.5vw, 3.625rem);
+  --line-height-display-l: 1.12;
+  padding-inline: max(clamp(1rem, 4vw, 4rem), (100% - 75rem) / 2);
+}
+
+.brief-headline {
+  max-width: 25ch;
+  text-wrap: balance;
+}
+
+.brief-headline span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.brief-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+}
+
+.brief-section-title {
+  color: var(--on-surface);
+  font-family: var(--font-jost);
+  font-size: clamp(1.5rem, 1.2rem + 1.15vw, 2rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
+
+.brief-status {
+  font-family: var(--font-jost);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+}
+
+@media (width >= 40rem) {
+  .brief-status {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}
+
+.brief-entries > article:first-child {
+  padding-block-start: 0;
+}
+
+@media (width < 22rem) {
+  #root:has(.brief-page) header[role='banner'] nav a {
+    padding-inline: 0.25rem;
+  }
+}

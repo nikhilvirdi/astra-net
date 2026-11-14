@@ -402,7 +402,7 @@ export function BriefPage(): React.ReactElement {
             </div>
           </article>
 
-          <WeatherSection location={storeLocation} />
+          <WeatherSection location={location} />
 
           {/* ── Entry 2: ISS Pass ────────────────────────────────────────────── */}
           <article className="py-6 sm:py-8 flex flex-col gap-6">

@@ -73,34 +73,6 @@ function Sky({
   );
 }
 
-function Now({
-  temperature,
-  condition,
-  readout,
-  low,
-  high,
-}: {
-  temperature: string;
-  condition: string;
-  readout?: string;
-  low?: string;
-  high?: boolean;
-}) {
-  return (
-    <div className="mu-weather-now">
-      <div className="mu-weather-temperature">
-        {high && <span className="mu-weather-label">High</span>}
-        <span className="mu-weather-pixel">{temperature}</span>
-        {low && <span className="mu-weather-label">Low {low}</span>}
-      </div>
-      <div className="mu-weather-reading">
-        <span className="mu-weather-condition">{condition}</span>
-        {readout && <span className="mu-weather-meta">{readout}</span>}
-      </div>
-    </div>
-  );
-}
-
 export interface WeatherHour {
   time: number;
   label: string;
@@ -132,9 +104,21 @@ export function Weather({
         <h3 className="mu-weather-place">{place}</h3>
         {summary ? <p className="mu-weather-summary">{summary}</p> : null}
       </header>
-      <Sky {...sky} size="large">
-        <Now temperature={temperature} condition={condition} readout={readout} />
-      </Sky>
+      <Sky {...sky} size="large" />
+      <div className="mu-weather-current">
+        <div className="mu-weather-current-temp">{temperature}</div>
+        <div className="mu-weather-current-meta">
+          <span className="mu-weather-current-condition">{condition}</span>
+          {readout && (
+            <>
+              <span className="mu-weather-current-dot" aria-hidden="true">
+                ·
+              </span>
+              <span className="mu-weather-current-readout">{readout}</span>
+            </>
+          )}
+        </div>
+      </div>
       {hours.length > 0 && (
         <div
           className="mu-weather-scroll"

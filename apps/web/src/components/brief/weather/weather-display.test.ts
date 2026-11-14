@@ -111,6 +111,7 @@ describe('weather presentation', () => {
         summary: 'Current model estimate',
         temperature: '10°C',
         condition: 'Clear sky',
+        readout: 'Feels 8°C · 12 km/h',
         sky: WEATHER_SKIES.clear,
         isDay: true,
         animate: false,
@@ -127,6 +128,37 @@ describe('weather presentation', () => {
     expect(weather).toContain('tabindex="0"');
     expect(weather.match(/<li /g)).toHaveLength(24);
     expect(weather).not.toMatch(/\bLive\b|The week|weather-week/);
+
+    // Verify vertical order:
+    // 1. Observer coordinates
+    // 2. Pixel animation (Sky without text overlay)
+    // 3. Current temperature, prominently displayed
+    // 4. Weather condition, feels-like, wind speed
+    // 5. Horizontally scrollable hourly forecast
+    const placeIdx = weather.indexOf('class="mu-weather-place"');
+    const skyIdx = weather.indexOf('class="mu-weather-sky"');
+    const tempIdx = weather.indexOf('class="mu-weather-current-temp"');
+    const metaIdx = weather.indexOf('class="mu-weather-current-meta"');
+    const scrollIdx = weather.indexOf('class="mu-weather-scroll"');
+
+    expect(placeIdx).toBeGreaterThan(-1);
+    expect(skyIdx).toBeGreaterThan(placeIdx);
+    expect(tempIdx).toBeGreaterThan(skyIdx);
+    expect(metaIdx).toBeGreaterThan(tempIdx);
+    expect(scrollIdx).toBeGreaterThan(metaIdx);
+
+    // Verify sky has NO text overlaid inside it
+    const skyEndIdx = weather.indexOf('</div>', skyIdx);
+    const skyContent = weather.slice(skyIdx, skyEndIdx);
+    expect(skyContent).not.toContain('10°C');
+    expect(skyContent).not.toContain('Clear sky');
+
+    // Verify temperature and meta content
+    expect(weather).toContain('<div class="mu-weather-current-temp">10°C</div>');
+    expect(weather).toContain('<span class="mu-weather-current-condition">Clear sky</span>');
+    expect(weather).toContain(
+      '<span class="mu-weather-current-readout">Feels 8°C · 12 km/h</span>',
+    );
     const tiles = renderToStaticMarkup(
       createElement(
         'ol',

@@ -88,8 +88,8 @@ export function registerWeatherRoute(
 
     const { lat, lon } = parsed.data;
     // About 11 m of latitude resolution. Use the same point for the cache and the upstream fetch.
-    const latitude = Number(lat.toFixed(4));
-    const longitude = Number(lon.toFixed(4));
+    const latitude = Number(lat.toFixed(4)) + 0;
+    const longitude = Number(lon.toFixed(4)) + 0;
     const key = `open-meteo:weather:v1:${latitude}:${longitude}`;
     let pending = inFlight.get(key);
     if (!pending) {

@@ -7,6 +7,7 @@ import {
   type WeatherResponse,
 } from '@astranet/shared';
 import { useReducedMotion } from 'framer-motion';
+import { DEFAULT_OBSERVER_LOCATION } from '@/lib/api';
 import { API_BASE } from '@/lib/config';
 import { formatSpeed } from '@/lib/format-preferences';
 import { useAppStore, type UserLocation } from '@/store';
@@ -41,25 +42,34 @@ function ObserverWeather({ lat, lon }: UserLocation) {
   const animate = motionPreference !== 'on' && !systemReducedMotion;
 
   useEffect(() => {
+    setWeather(null);
+    setFailed(false);
+  }, [lat, lon]);
+
+  useEffect(() => {
     const controller = new AbortController();
     let pending = false;
+    const reqLat = lat;
+    const reqLon = lon;
+
     async function load() {
       if (pending) return;
       pending = true;
       try {
-        const query = new URLSearchParams({ lat: String(lat), lon: String(lon) });
+        const query = new URLSearchParams({ lat: String(reqLat), lon: String(reqLon) });
         const response = await fetch(`${API_BASE}/api/weather?${query.toString()}`, {
           signal: controller.signal,
+          cache: 'no-cache',
         });
         if (!response.ok && response.status !== 503) throw new Error('Weather request failed');
         const data = (await response.json()) as WeatherResponse;
-        if (!controller.signal.aborted) {
+        if (!controller.signal.aborted && reqLat === lat && reqLon === lon) {
           if (data.status !== 'unavailable') setWeather(data);
           setFailed(data.status === 'unavailable');
           setNow(Date.now());
         }
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted && reqLat === lat && reqLon === lon) setFailed(true);
       } finally {
         pending = false;
       }
@@ -136,7 +146,7 @@ function ObserverWeather({ lat, lon }: UserLocation) {
       <div className="weather-grid-layout grid grid-cols-1 lg:grid-cols-[minmax(320px,380px)_1fr] xl:grid-cols-[minmax(360px,420px)_1fr] gap-8 xl:gap-10 items-start">
         <div className="weather-current-column min-w-0 flex flex-col">
           <Weather
-            key={forecast.timeZone}
+            key={`${lat}:${lon}:${forecast.timeZone}`}
             place={place}
             temperature={temperature(current?.temperatureC ?? null)}
             condition={condition.label}
@@ -224,11 +234,26 @@ function ObserverWeather({ lat, lon }: UserLocation) {
   );
 }
 
-export function WeatherSection({ location }: { location: UserLocation | null }) {
+export interface WeatherSectionProps {
+  location?: UserLocation | null;
+}
+
+export function WeatherSection({
+  location: propLocation,
+}: WeatherSectionProps): React.ReactElement {
+  const storeLocation = useAppStore((s) => s.location);
+  const effectiveStoreLocation = storeLocation ?? useAppStore.getState().location;
+  const location =
+    propLocation !== undefined
+      ? propLocation
+      : (effectiveStoreLocation ?? DEFAULT_OBSERVER_LOCATION);
+
   const available =
-    location &&
+    Boolean(location) &&
+    typeof location?.lat === 'number' &&
     Number.isFinite(location.lat) &&
     Math.abs(location.lat) <= 90 &&
+    typeof location?.lon === 'number' &&
     Number.isFinite(location.lon) &&
     Math.abs(location.lon) <= 180;
   return (
@@ -236,7 +261,7 @@ export function WeatherSection({ location }: { location: UserLocation | null }) 
       <div className="brief-section-header">
         <h2 className="brief-section-title">Weather</h2>
       </div>
-      {available ? (
+      {available && location ? (
         <ObserverWeather key={`${location.lat}:${location.lon}`} {...location} />
       ) : (
         <p className="weather-status">

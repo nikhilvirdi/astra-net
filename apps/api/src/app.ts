@@ -12,6 +12,7 @@ import { registerHealthRoute } from './routes/health.js';
 import { registerStreamRoute } from './routes/stream.js';
 import { registerBriefRoute, type BriefRouteDeps } from './routes/brief.js';
 import { registerSatellitesRoute } from './routes/satellites.js';
+import { registerWeatherRoute } from './routes/weather.js';
 
 /**
  * Vite's dev-server origin (`apps/web/vite.config.ts`). In production this
@@ -70,6 +71,7 @@ export function createApp(deps: CreateAppDeps): Express {
   registerStreamRoute(app);
   registerSatellitesRoute(app);
   registerBriefRoute(app, deps);
+  registerWeatherRoute(app, deps.prisma);
 
   return app;
 }

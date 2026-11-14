@@ -12,6 +12,9 @@ import {
   type OpenMeteoResponse,
 } from './open-meteo.schemas.js';
 import { fetchWithRetry } from '../../lib/fetch-with-retry.js';
+import { parseWeatherForecast, weatherSearchParams } from './open-meteo.weather.js';
+
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
 export interface FetchOpenMeteoParams {
   latitude: number;
@@ -63,7 +66,7 @@ export async function fetchOpenMeteo(
   params: FetchOpenMeteoParams,
   now: Date,
 ): Promise<OpenMeteoData> {
-  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  const url = new URL(FORECAST_URL);
   url.searchParams.set('latitude', params.latitude.toString());
   url.searchParams.set('longitude', params.longitude.toString());
   url.searchParams.set('hourly', 'cloudcover,visibility');
@@ -143,7 +146,7 @@ export async function fetchOpenMeteoBatch(
 
   if (points.length === 0) return [];
 
-  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  const url = new URL(FORECAST_URL);
   url.searchParams.set('latitude', points.map((p) => p.latitude).join(','));
   url.searchParams.set('longitude', points.map((p) => p.longitude).join(','));
   url.searchParams.set('hourly', 'cloudcover,visibility');
@@ -174,6 +177,21 @@ export async function fetchOpenMeteoBatch(
   } catch (err) {
     console.error('[open-meteo] batch fetch failed:', err);
     return unavailable();
+  }
+}
+
+export async function fetchWeatherForecast(
+  { latitude, longitude }: FetchOpenMeteoParams,
+  now: Date,
+) {
+  const url = new URL(FORECAST_URL);
+  url.search = weatherSearchParams(latitude, longitude).toString();
+  try {
+    const raw = await fetchWithRetry(url.toString(), undefined, 5_000, 2);
+    return parseWeatherForecast(raw, now);
+  } catch {
+    console.warn('[open-meteo] weather forecast request failed');
+    return null;
   }
 }
 

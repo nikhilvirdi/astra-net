@@ -41,7 +41,7 @@ export function MoonTimeline({
 
   return (
     <div className="flex flex-col gap-2 w-full">
-      <div className="flex justify-between items-baseline">
+      <div className="flex flex-wrap justify-between items-baseline">
         <span className="font-jost text-xs uppercase tracking-wider text-sky-400 block font-medium">
           MOONRISE & MOONSET TIMELINE
         </span>

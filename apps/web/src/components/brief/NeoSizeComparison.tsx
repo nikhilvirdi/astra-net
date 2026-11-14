@@ -21,14 +21,14 @@ export function NeoSizeComparison({
 
   return (
     <div className="flex flex-col gap-2 p-3 bg-sky-950/40 border border-sky-800/50 rounded-sm">
-      <div className="flex justify-between items-baseline gap-2 flex-wrap sm:flex-nowrap">
+      <div className="flex justify-between items-baseline gap-2 flex-wrap">
         <span className="font-jost text-xs uppercase tracking-wider text-sky-400 block font-medium">
           OBJECT & SCALE
         </span>
         <span
           className={`font-jost text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-sm border whitespace-nowrap ${
             isPotentiallyHazardous
-              ? 'text-ember-400 bg-ember-950/50 border-ember-600/50'
+              ? 'text-ember-400 bg-sky-950 border-ember-600/50'
               : 'text-aurora bg-aurora/10 border-aurora/30'
           }`}
         >
@@ -37,8 +37,8 @@ export function NeoSizeComparison({
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="font-sans text-xl sm:text-2xl text-sky-100 font-medium tracking-tight">
+        <div className="flex min-w-0 flex-col">
+          <span className="font-sans break-words text-xl sm:text-2xl text-sky-100 font-medium tracking-tight">
             {name}
           </span>
           <span className="font-sans text-xs text-sky-300 font-normal">

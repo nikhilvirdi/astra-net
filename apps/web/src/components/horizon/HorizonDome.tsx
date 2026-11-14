@@ -314,12 +314,12 @@ export const HorizonDome: React.FC<HorizonDomeProps> = ({
                       ? 'text-xs text-brass-400 font-semibold tracking-wider'
                       : cardinal.primary
                         ? 'text-[11px] text-brass-500/90 font-medium tracking-wider'
-                        : 'text-[9px] text-sky-500 font-normal tracking-wide'
+                        : 'text-[9px] text-sky-400 font-normal tracking-wide'
                   }`}
                 >
                   {cardinal.label}
                 </span>
-                <span className="font-mono text-[8px] text-sky-500/80">
+                <span className="font-mono text-[8px] text-sky-400">
                   {formatAzimuthDeg(cardinal.az, 0, false)}
                 </span>
               </div>

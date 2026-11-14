@@ -143,24 +143,29 @@ export const CelestialHorizon: React.FC<CelestialHorizonProps> = ({
 
   const viewportStyle: React.CSSProperties = {
     height: typeof height === 'number' ? `${height}px` : height,
+    background: 'transparent',
   };
 
   return (
     <div
-      className={`relative w-full flex flex-col select-none ${className}`.trim()}
+      className={`relative w-full flex flex-col select-none bg-transparent ${className}`.trim()}
+      style={{ background: 'transparent' }}
       aria-label={`Celestial Horizon 3D View${observerLocationLabel ? ` — ${observerLocationLabel}` : ''}`}
     >
       {/* ─── 3D Celestial Horizon Canvas Viewport (Transparent) ───────── */}
       <div
         ref={viewportRef}
-        className="relative w-full overflow-hidden outline-none focus:outline-none"
+        className="relative w-full overflow-hidden outline-none focus:outline-none bg-transparent"
         style={viewportStyle}
         onDoubleClick={handleResetCamera}
         title="Double-click to reset view"
       >
         {/* Floating Telemetry Readout Panel */}
         {selectedObject && (
-          <div className="absolute top-3 right-3 z-10 w-64 sm:w-72 bg-black/85 backdrop-blur-sm border border-sky-800/60 rounded-sm p-3 pointer-events-auto">
+          <div
+            className="absolute top-3 right-3 z-10 w-64 sm:w-72 bg-transparent border border-sky-800/60 rounded-sm p-3 pointer-events-auto"
+            style={{ background: 'transparent' }}
+          >
             <div className="flex items-center justify-between gap-2 border-b border-sky-800/40 pb-2 mb-2">
               <div className="flex items-center gap-1.5 truncate">
                 <span
@@ -176,8 +181,9 @@ export const CelestialHorizon: React.FC<CelestialHorizonProps> = ({
                   className={`text-[9px] font-mono uppercase px-1.5 py-0.5 rounded-sm shrink-0 ${
                     selectedObject.isAboveHorizon
                       ? 'bg-aurora/15 text-aurora border border-aurora/30'
-                      : 'bg-sky-800/40 text-sky-400 border border-sky-700/50'
+                      : 'bg-transparent text-sky-400 border border-sky-700/50'
                   }`}
+                  style={{ background: selectedObject.isAboveHorizon ? undefined : 'transparent' }}
                 >
                   {selectedObject.isAboveHorizon ? 'VISIBLE' : 'BELOW HORIZON'}
                 </span>
@@ -194,7 +200,10 @@ export const CelestialHorizon: React.FC<CelestialHorizonProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2 font-mono mb-2">
-              <div className="bg-sky-950/60 rounded-sm p-1.5 border border-sky-800/40">
+              <div
+                className="bg-transparent rounded-sm p-1.5 border border-sky-800/40"
+                style={{ background: 'transparent' }}
+              >
                 <span className="font-jost text-[8px] uppercase tracking-wider text-sky-400 block font-medium">
                   ALTITUDE
                 </span>
@@ -207,7 +216,10 @@ export const CelestialHorizon: React.FC<CelestialHorizonProps> = ({
                 </span>
               </div>
 
-              <div className="bg-sky-950/60 rounded-sm p-1.5 border border-sky-800/40">
+              <div
+                className="bg-transparent rounded-sm p-1.5 border border-sky-800/40"
+                style={{ background: 'transparent' }}
+              >
                 <span className="font-jost text-[8px] uppercase tracking-wider text-sky-400 block font-medium">
                   AZIMUTH
                 </span>
@@ -222,7 +234,7 @@ export const CelestialHorizon: React.FC<CelestialHorizonProps> = ({
             </p>
 
             {selectedObject.sourceNote && (
-              <div className="font-mono text-[9px] text-sky-500 uppercase tracking-tight truncate">
+              <div className="font-mono text-[9px] text-sky-400 uppercase tracking-tight truncate">
                 REF: {selectedObject.sourceNote}
               </div>
             )}

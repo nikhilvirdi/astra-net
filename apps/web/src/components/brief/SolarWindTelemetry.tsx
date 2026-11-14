@@ -48,7 +48,7 @@ export function SolarWindTelemetry({
 
   return (
     <div className="flex flex-col gap-3 p-4 bg-sky-950/40 border border-sky-800/50 rounded-sm">
-      <div className="flex justify-between items-baseline">
+      <div className="flex flex-wrap justify-between items-baseline">
         <span className="font-jost text-xs uppercase tracking-wider text-brass-400 font-medium">
           SOLAR WIND TELEMETRY
         </span>
@@ -59,7 +59,7 @@ export function SolarWindTelemetry({
 
       {loading ? (
         <div className="py-2">
-          <span className="font-jost text-sm text-sky-400 animate-pulse">
+          <span className="font-jost text-sm text-sky-400 motion-safe:animate-pulse">
             Loading solar wind parameters...
           </span>
         </div>

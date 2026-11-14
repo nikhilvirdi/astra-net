@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { AuroraCardData } from '@/lib/api';
 
 interface CausalChainFlowProps {
@@ -78,6 +78,7 @@ function AuroraOutcomeIcon({
 }
 
 export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): React.ReactElement {
+  const reduceMotion = useReducedMotion();
   const [now, setNow] = useState<Date>(() => new Date());
 
   // Periodically advance `now` so the transit marker dynamically updates with live time
@@ -119,7 +120,7 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
   if (loading) {
     return (
       <div className="p-4 bg-sky-950/30 border border-sky-800/40 rounded-sm">
-        <span className="font-jost text-sm text-sky-400 animate-pulse">
+        <span className="font-jost text-sm text-sky-400 motion-safe:animate-pulse">
           Evaluating solar causal chain & geomagnetic forecasts...
         </span>
       </div>
@@ -148,7 +149,7 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
       title: aurora.hasActiveCme ? 'CME DETECTED' : 'QUIET SUN',
       detail: aurora.hasActiveCme ? 'Active Solar Flare / CME' : 'No active storm detected',
       icon: <SunFlareIcon className={aurora.hasActiveCme ? 'text-ember-400' : 'text-sky-400'} />,
-      activeColor: aurora.hasActiveCme ? 'text-ember-300' : 'text-sky-300',
+      activeColor: aurora.hasActiveCme ? 'text-ember-400' : 'text-sky-300',
     },
     {
       id: 'propagation',
@@ -171,10 +172,10 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
       detail: aurora.kpPredicted >= 5 ? 'Storm-Level Disturbance' : 'Minor / Quiet Fluctuation',
       icon: (
         <MagnetosphereIcon
-          className={aurora.kpPredicted >= 5 ? 'text-brass-200' : 'text-sky-400'}
+          className={aurora.kpPredicted >= 5 ? 'text-brass-300' : 'text-sky-400'}
         />
       ),
-      activeColor: aurora.kpPredicted >= 5 ? 'text-brass-200' : 'text-sky-200',
+      activeColor: aurora.kpPredicted >= 5 ? 'text-brass-300' : 'text-sky-200',
     },
     {
       id: 'outcome',
@@ -194,7 +195,7 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
 
   return (
     <div className="flex flex-col gap-2 w-full">
-      <div className="flex justify-between items-baseline">
+      <div className="flex flex-wrap justify-between items-baseline">
         <span className="font-jost text-xs uppercase tracking-wider text-sky-400 block font-medium">
           CAUSAL PROPAGATION PIPELINE
         </span>
@@ -211,10 +212,10 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
             {/* Active transit progress fill */}
             {hasActiveTransit && (
               <motion.div
-                className="absolute top-0 left-0 h-full bg-gradient-to-r from-ember-500 via-brass-400 to-aurora rounded-l-full"
-                initial={{ width: '0%' }}
+                className="absolute top-0 left-0 h-full bg-gradient-to-r from-ember-600 to-brass-400 rounded-l-full"
+                initial={reduceMotion ? false : { width: '0%' }}
                 animate={{ width: `${progressPct}%` }}
-                transition={{ duration: 1.0, ease: 'easeOut' }}
+                transition={{ duration: reduceMotion ? 0 : 1.0, ease: 'easeOut' }}
               />
             )}
 
@@ -248,11 +249,11 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
                 style={{ left: `${progressPct}%` }}
                 initial={false}
                 animate={{ left: `${progressPct}%` }}
-                transition={{ duration: 1.2, ease: 'easeOut' }}
+                transition={{ duration: reduceMotion ? 0 : 1.2, ease: 'easeOut' }}
               >
                 {/* Floating Tag */}
                 <div
-                  className="absolute -top-7 whitespace-nowrap px-1.5 py-0.5 rounded-sm bg-ember-950/90 border border-ember-500/60 text-ember-300 font-jost text-[9px] font-semibold tracking-wider uppercase shadow-md flex items-center gap-1"
+                  className="absolute -top-7 whitespace-nowrap px-1.5 py-0.5 rounded-sm bg-sky-950 border border-ember-600/60 text-ember-400 font-jost text-[9px] font-semibold tracking-wider uppercase flex items-center gap-1"
                   style={{
                     transform:
                       progressPct < 15
@@ -262,12 +263,12 @@ export function CausalChainFlow({ aurora, loading }: CausalChainFlowProps): Reac
                           : 'translateX(-50%)',
                   }}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-ember-400 animate-ping" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-ember-400 motion-safe:animate-ping" />
                   CME FRONT · {Math.round(progressPct)}%
                 </div>
 
                 {/* Glowing Pulse Marker Dot */}
-                <div className="w-4 h-4 rounded-full bg-ember-400 ring-2 ring-black shadow-[0_0_10px_rgba(224,97,76,0.6)] flex items-center justify-center -translate-x-1/2">
+                <div className="w-4 h-4 rounded-full bg-ember-400 ring-2 ring-black flex items-center justify-center -translate-x-1/2">
                   <div className="w-1.5 h-1.5 rounded-full bg-black" />
                 </div>
               </motion.div>

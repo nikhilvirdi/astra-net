@@ -72,7 +72,7 @@ export function NeoDistanceScale({
             className="absolute top-0 w-[1px] h-2.5 -translate-y-0.5 bg-sky-700/50"
             style={{ left: `${ldToPercent(5)}%` }}
           >
-            <span className="absolute top-3 -translate-x-1/2 font-jost text-[8px] text-sky-500">
+            <span className="absolute top-3 -translate-x-1/2 font-jost text-[8px] text-sky-300 whitespace-nowrap">
               5 LD
             </span>
           </div>
@@ -82,14 +82,14 @@ export function NeoDistanceScale({
             className="absolute top-0 w-[1px] h-2.5 -translate-y-0.5 bg-sky-700/50"
             style={{ left: `${ldToPercent(10)}%` }}
           >
-            <span className="absolute top-3 -translate-x-1/2 font-jost text-[8px] text-sky-500">
+            <span className="absolute top-3 -translate-x-1/2 font-jost text-[8px] text-sky-300 whitespace-nowrap">
               10 LD
             </span>
           </div>
 
           {/* 20 LD Tick */}
           <div className="absolute top-0 right-0 w-[1px] h-2.5 -translate-y-0.5 bg-sky-700/50">
-            <span className="absolute top-3 -translate-x-full font-jost text-[8px] text-sky-500">
+            <span className="absolute top-3 -translate-x-full font-jost text-[8px] text-sky-300 whitespace-nowrap">
               20+ LD
             </span>
           </div>
@@ -120,7 +120,7 @@ export function NeoDistanceScale({
               <span
                 className={`font-jost text-[9.5px] font-semibold uppercase px-1 py-0.5 rounded-sm border ${
                   isPotentiallyHazardous
-                    ? 'text-ember-300 bg-ember-950/90 border-ember-600/60'
+                    ? 'text-ember-400 bg-sky-950 border-ember-600/60'
                     : 'text-brass-300 bg-sky-950/90 border-brass-500/40'
                 }`}
               >
